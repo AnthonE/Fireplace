@@ -172,8 +172,22 @@ async function run(name) {
     ok('stick lifted', after.w.move === 0, `keys ${after.w.move}`);
     out.moved = Number(moved.toFixed(2));
 
+    // a round (a match) that ends in the middle of a check turns the player to face the next one's action, which is no
+    // finger's doing (Fireplace deals any minigame: Dodgeball against two is over in seconds): the check is made again
+    // in the round that follows
+    const roundOf = (s) => (s.round ?? s.match ?? s.hole ?? {}).hole;
+    const inRound = async (check) => {
+      for (let k = 0; ; k++) {
+        const from = roundOf(await until(inPlay, 90000, 'play'));
+        const r = await check();
+        const s = await state();
+        if (k === 3 || (inPlay(s) && roundOf(s) === from)) return r;
+        out.again = (out.again ?? 0) + 1;
+      }
+    };
+
     // a drag on the right turns the way it goes; the stick and the drag at once do both
-    const look = async (dx, both = false) => {
+    const look = (dx, both = false) => inRound(async () => {
       const a = await me();
       if (both) { await f.press(1, sx, sy); await f.drag(1, -40, 0, 4); }
       await f.press(2, W * 0.62, H * 0.4);
@@ -185,7 +199,7 @@ async function run(name) {
       await sleep(500);
       const b = await me();
       return { turn: turned(a.w.yaw, b.w.yaw), keys: mid.w.move };
-    };
+    });
     const right = await look(120);
     ok('drag turns right', right.turn > 100, `${right.turn}`);
     const left = await look(-120);
@@ -196,15 +210,17 @@ async function run(name) {
 
     // the big button: its job, and a drag on it turns too
     if (big) {
-      const a = await me();
-      await f.press(3, big.x, big.y);
-      await sleep(250);
-      const mid = await me();
-      await f.drag(3, -90, 0);
-      await sleep(300);
-      await f.lift(3);
-      await sleep(600);
-      const b = await me();
+      const { a, mid, b } = await inRound(async () => {
+        const a = await me();
+        await f.press(3, big.x, big.y);
+        await sleep(250);
+        const mid = await me();
+        await f.drag(3, -90, 0);
+        await sleep(300);
+        await f.lift(3);
+        await sleep(600);
+        return { a, mid, b: await me() };
+      });
       if (P.big === 'HOP') ok('hop', mid.w.jump === 1, `jump ${mid.w.jump}`);
       else ok('fire', b.w.shot !== a.w.shot || b.shots !== a.shots, `shot ${a.w.shot}->${b.w.shot}, shots ${a.shots}->${b.shots}`);
       ok('aim on the button', turned(a.w.yaw, b.w.yaw) < -60, `${turned(a.w.yaw, b.w.yaw)}`);
