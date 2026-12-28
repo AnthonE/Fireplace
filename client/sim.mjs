@@ -11,6 +11,9 @@ import * as W from '../net/wire.mjs';
 import { feedTick } from '../net/inbox.mjs';
 import { readClock } from './clock.mjs';
 import { startTeam, stepTeam } from '../net/team.mjs';
+import { scopeOf } from './inpage.mjs';
+
+const self = scopeOf(import.meta.url); // the worker's, or the page's where there is no worker
 
 const epoch = () => performance.timeOrigin + performance.now();
 const HOLE_TICKS = 56; // a repair can come until a hole is 64 ticks old
@@ -100,6 +103,7 @@ async function run({ module, memory, netPort, threads = 1 }) {
   // or nothing here yet), counted once it has first caught up after the join.
   let caught = false, frozen = false, frozenMs = 0, lastLoop = epoch();
   function loop() {
+    if (self.closed) return;
     const now = epoch();
     const play = readClock(i32, f64, L.CL_PLAY, now);
     const target = Math.floor(play) - welcome.roomStart;

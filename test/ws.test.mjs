@@ -136,7 +136,7 @@ test('who opens it: the relay on --ws-port, play.mjs beside the page, a pool tha
   assert.match(relay, /door: 'websocket'/);
   // the net worker takes it when the browser has no WebTransport, or when told
   assert.match(read('client/net.mjs'), /ws && \(forceWs \|\| !quic\) \? await openWebSocket\(ws\) : await openWebTransport\(url, certHash\)/);
-  assert.match(read('client/host.mjs'), /ws: relay\.ws, forceWs: wsForced\(q\)/);
+  assert.match(read('client/host.mjs'), /ws: relay\.ws, forceWs: relay\.forceWs \|\| wsForced\(q\)/);
   assert.match(read('client/main.mjs'), /ws: wsDoor\(url, q\), forceWs: wsForced\(q\)/);
   assert.match(read('net/play.mjs'), /'--port', port, '--ws-port', port,/);
   assert.match(read('net/rooms.mjs'), /\.\.\.\(c\.ws \? \['--ws-port', String\(port\)\] : \[\]\)/);

@@ -14,7 +14,8 @@ once a fifth, is party's SWISS ROLL now; `BUMPER` is never set without
 `docs/<game>.md` (golf, arena, flight, party, fireplace) and
 `docs/netcode.md`: read the one for whatever you touch. `docs/wire.md` is
 the protocol for writing a client, `docs/hosting.md` the room pool
-(`net/rooms.mjs`), `docs/roadmap.md` the plan for what comes next, and
+(`net/rooms.mjs`), `docs/discord.md` the Discord activity,
+`docs/roadmap.md` the plan for what comes next, and
 `docs/coin.md` the game's coin, ready to create on pump.fun and not created.
 
 ## Commands
@@ -33,6 +34,7 @@ node tools/film.mjs record | plan | shoot   # the trailer, filmed from a replay 
 node net/run-pages.mjs                      # the GitHub Pages site (tools/site.mjs) with no isolation headers: coi.js, a local room
 node net/run-touch.mjs [--device "iPhone 14 landscape"]   # every page played with fingers (CDP touch) as a phone has it; the page put away and back
 node net/kit-rooms.mjs net/kit-rooms.example.json   # rooms on demand for the kit's copies, each on its own wasm; node net/run-kit-rooms.mjs is its gate
+node net/discord.mjs [net/discord.example.json]   # Fireplace as a Discord activity: the page, a room per instance and its socket behind one URL mapping; node net/run-discord.mjs is its gate
 node tools/kit.mjs init "<Game Name>"       # a copy made from this template takes its game's name (refuses this repo)
 node tools/serve.mjs                        # then /client/map-editor.html: draw a map into maps/<name>/
 node tools/roblox.mjs place.rbxl [maps/<name>] [--brief]   # a Roblox place (.rbxl/.rbxlx) as a map, --brief its scripts and port.md (docs/roblox.md); the editor opens one too
@@ -233,7 +235,10 @@ shell whose own command line contains the name: it kills that shell.
   worker's place closes every tick itself, the page's player in slot 0 and AI
   players after. Both sample the input slots through `client/input.mjs`.
   `coi.js` makes a page cross-origin isolated where the host can't send the
-  headers.
+  headers. A page that can't be isolated (another site's frame, as Discord's)
+  runs the net and sim workers' scripts in itself, on a plain memory
+  (`client/inpage.mjs`): a worker script takes its global from `scopeOf`, ends
+  its loops on `self.closed`, and never `Atomics.wait`s.
 - The shelf (`client/games.html`, `client/games.mjs`) draws the catalogue
   `client/shelf.mjs` builds, which touches no page and no network
   (`test/shelf.test.mjs`): its tiles come from `FP_SETS`, `PLAYLIST`,

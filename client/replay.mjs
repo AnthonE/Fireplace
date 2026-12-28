@@ -11,6 +11,9 @@ import * as L from '../src/layout.mjs';
 import { TICK_MS } from '../net/wire.mjs';
 import { decodeReplay } from '../net/replay.mjs';
 import { writeClock } from './clock.mjs';
+import { scopeOf } from './inpage.mjs';
+
+const self = scopeOf(import.meta.url); // the worker's, or the page's where there is no worker
 
 const epoch = () => performance.timeOrigin + performance.now();
 let command = () => {};

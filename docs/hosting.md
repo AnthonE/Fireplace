@@ -104,6 +104,10 @@ WebTransport use the door anyway, and `?ws=0` never. The kit pool's answer
 names no door: a copy's page looks at the room's host and port like any
 other, so its rooms need the certificate or the proxy too.
 
+**In Discord.** `net/discord.mjs` runs rooms for a Discord activity, one per
+call, and serves the page and their WebSocket doors from the one address
+Discord's proxy reaches ([discord.md](discord.md)).
+
 **Chat.** A room carries text chat unless its relay is started with
 `--no-chat` (through `relay_args`): a line a player sends goes to everyone in
 the room who asked for chat, cut to 120 bytes, with control characters

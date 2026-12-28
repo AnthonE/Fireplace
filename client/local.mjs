@@ -22,6 +22,9 @@ import { writeClock } from './clock.mjs';
 import { sampler } from './input.mjs';
 import { guestLook } from './looks.mjs';
 import { guestAvatar } from './avatar.mjs';
+import { scopeOf } from './inpage.mjs';
+
+const self = scopeOf(import.meta.url); // the worker's, or the page's where there is no worker
 
 const epoch = () => performance.timeOrigin + performance.now();
 const LEAD = 2;

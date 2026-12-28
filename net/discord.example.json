@@ -1,0 +1,12 @@
+{
+  "listen": "127.0.0.1:61270",
+  "home": "https://game.elopros.com/activity/",
+  "ports": [61320, 61335],
+  "native_offset": 20,
+  "max_rooms": 8,
+  "max_players": 32,
+  "bots": 7,
+  "idle_s": 60,
+  "status_dir": "traces/discord-rooms",
+  "relay_args": []
+}

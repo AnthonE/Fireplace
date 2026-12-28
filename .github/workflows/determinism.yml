@@ -388,6 +388,8 @@ jobs:
         run: node net/run-chat.mjs --chrome 1 --bots 6 --seconds 40 --res 320x200
       - name: The arena through the WebSocket door (headless Chrome forced onto it with ?ws=1 beside 16 AI fighters on the native door, no datagram dropped, no repair asked for, every hash checked)
         run: node net/run-arena.mjs --ws --chrome 1 --bots 16 --seconds 40
+      - name: Fireplace as a Discord activity (a stand-in for Discord's frame, proxy and policy; a page with workers, one on a single thread and one in a browser tab meet in an instance's room, every hash equal)
+        run: node net/run-discord.mjs
       - name: 256 players in one room (the bot host's golfers, impaired, the 257th refused)
         run: node net/run-n1.mjs --chrome 0 --seconds 60
       - name: Spectators through a tree of relays (two edges on the root, a third two deep, 100 verifying spectators each, a player turned away at an edge)
