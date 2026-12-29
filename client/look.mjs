@@ -362,7 +362,9 @@ async function main() {
   const r = await fetch(new URL('../board/board.json', import.meta.url), { cache: 'no-cache' });
   if (!r.ok) throw new Error(`board/board.json: ${r.status}`);
   st.board = await r.json();
-  const m = await fetch(new URL('../board/marks.jsonl', import.meta.url), { cache: 'no-cache' }).then((x) => (x.ok ? x.text() : '')).catch(() => '');
+  // the marks: the repo's file, or as the static site ships it (tools/site.mjs AS_TEXT)
+  const text = (name) => fetch(new URL(`../board/${name}`, import.meta.url), { cache: 'no-cache' }).then((x) => (x.ok ? x.text() : '')).catch(() => '');
+  const m = (await text('marks.jsonl')) || (await text('marks.jsonl.txt'));
   st.served = m.split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((x) => x && x.view && x.verdict);
   st.repo = await fetch(new URL('./kit.json', import.meta.url), { cache: 'no-cache' }).then((x) => (x.ok ? x.json() : {})).then((k) => k.repo || '').catch(() => '');
   render();

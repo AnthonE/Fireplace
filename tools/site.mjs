@@ -51,6 +51,17 @@ const PARTS = [
   ['board/refs', (f) => /\.(png|jpe?g|webp)$/i.test(f), false],
 ];
 
+// Shipped with .txt on the end: a static host may refuse a kind of file it
+// doesn't know, and Elo Pros' web builds then refuse the whole site. wabt's
+// licence has no extension, and the board's marks are .jsonl (client/look.mjs
+// asks for either name).
+const AS_TEXT = new Set(['LICENSE', 'marks.jsonl']);
+
+// The kinds of file in the site, all of them kinds Elo Pros takes in a web
+// build (https://elopros.com/api/web, kinds). test/site.test.mjs holds the
+// site to this: a new kind goes here once it is on their list.
+export const KINDS = ['html', 'mjs', 'js', 'json', 'webmanifest', 'wasm', 'wat', 'qgmap', 'png', 'jpg', 'jpeg', 'webp', 'txt'];
+
 const INDEX = `<!doctype html>
 <meta charset="utf-8">
 <title>Loading…</title>
@@ -99,9 +110,7 @@ export function buildSite(out = join(ROOT, 'site')) {
   for (const [dir, keep, deep] of PARTS) {
     if (!existsSync(join(ROOT, dir))) continue; // board/refs/ before its first reference
     for (const path of files(join(ROOT, dir), keep, deep)) {
-      // wabt's licence as LICENSE.txt: a file with no extension is one a
-      // static host may refuse (Elo Pros' web builds do)
-      const to = join(out, relative(ROOT, path) + (basename(path) === 'LICENSE' ? '.txt' : ''));
+      const to = join(out, relative(ROOT, path) + (AS_TEXT.has(basename(path)) ? '.txt' : ''));
       mkdirSync(dirname(to), { recursive: true });
       cpSync(path, to);
       n++;
