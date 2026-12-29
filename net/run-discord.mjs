@@ -92,7 +92,9 @@ const require = createRequire(import.meta.url);
 const { chromium } = (() => { for (const n of ['playwright', 'playwright-core']) { try { return require(n); } catch { /* next */ } } throw new Error('playwright not found'); })();
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
-  args: ['--no-sandbox', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--autoplay-policy=no-user-gesture-required'],
+  // --site-per-process: a site a process, as Chrome on a desktop always runs. Document-Isolation-Policy does nothing
+  // without it, and Playwright's headless shell of Chromium 141 (CI's) leaves it off
+  args: ['--no-sandbox', '--site-per-process', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--autoplay-policy=no-user-gesture-required'],
 });
 const blocked = [];
 const PLAY = 'bot=1&present=0&res=240x150&music=0';

@@ -99,7 +99,9 @@ Read off four live activities' own hosts (`<app>.discordsays.com`) on
   takes the first that works:
   1. `Document-Isolation-Policy: isolate-and-require-corp`, which the server
      sends on everything, isolates a frame by itself. Chromium knows it from
-     137 on the desktop. The page is then what it is on the web.
+     137 on the desktop; measured on Chrome 141, 148 and 159, and it did
+     nothing in a build that gives sites no process of their own. The page is
+     then what it is on the web.
   2. Otherwise the net and sim workers' scripts run in the page itself, on a
      plain memory (`client/inpage.mjs`): the same code, the same bits, one
      thread. This now goes for every page on `client/host.mjs` that can't be
