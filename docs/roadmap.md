@@ -379,10 +379,13 @@ do yet, and each names what it would need first; the first is built.
    and a clip into `elo/`, the art block `elo.json` names. A copy listed
    through GitHub alone has no art otherwise, and the same shots are what
    Elo Pros's trading cards are cut from.
-4. **Discord Activities and other embeds.** A Fireplace room is a web page
-   and a relay, which is what an Activity is. Not measured: whether `coi.js`
-   makes a page cross-origin isolated inside Discord's frame, which the
-   shared memory needs. Measure that first.
+4. **Discord Activities and other embeds.** Built, and not yet opened inside
+   Discord itself: `net/discord.mjs` serves Fireplace as an activity, a room
+   a call ([discord.md](discord.md)). `coi.js` can't isolate a page in
+   another site's frame; `Document-Isolation-Policy` can, and where the
+   browser doesn't know it the page now runs on one thread
+   (`client/inpage.mjs`), so any embed that has WebGPU can play. Left: the
+   first real launch, the players' Discord names, and phones.
 5. **Arcade rooms across copies.** The kit pool already runs any copy's
    wasm. A room that walks a list of copies by sha256 between games, as the
    map cycle would walk maps, lets a copy with one minigame be played in a

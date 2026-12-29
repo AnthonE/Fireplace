@@ -26,7 +26,9 @@ if (typeof window === 'undefined') {
       return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
     }));
   });
-} else if (!window.crossOriginIsolated && window.isSecureContext && navigator.serviceWorker) {
+//   A Discord activity (client/discord.mjs) is in Discord's frame, which no
+//   service worker of ours can isolate: it runs on one thread instead.
+} else if (!window.crossOriginIsolated && window.isSecureContext && navigator.serviceWorker && !new URLSearchParams(location.search).has('frame_id')) {
   const KEY = 'coi-reloaded';
   let tried = false;
   try { tried = sessionStorage.getItem(KEY) === '1'; } catch { /* storage off: try anyway */ }

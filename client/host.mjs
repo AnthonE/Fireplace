@@ -13,6 +13,9 @@
 // on ?seed=, or ?mg=k (a party room playing only minigame k) or ?mode=k (an
 // arena or flight room in mode k). A pool's room that won't let the page in before its
 // welcome gives way to the local room too, kit.mjs's room.why saying why.
+// A page that isn't cross-origin isolated can't share its memory with a
+// worker: both workers' scripts run in the page then (client/inpage.mjs;
+// ?inpage=1 has them there anyway), on a plain memory, one thread in all.
 import * as L from '../src/layout.mjs';
 import { View } from '../src/view.mjs';
 import { wasmPrefix } from '../net/wire.mjs';
@@ -29,6 +32,7 @@ import { loadTally } from './achievements.mjs';
 import { loadPurse, openSet } from './purse.mjs';
 import { createChat } from './chat.mjs';
 import { touchWanted } from './touch.mjs';
+import { inPageWorker, unshared } from './inpage.mjs';
 
 export const epoch = () => performance.timeOrigin + performance.now();
 
@@ -47,9 +51,9 @@ export function fitSize(q, max = [1600, 1000], scale = 1) {
 export async function createHost({ wasm, q = new URLSearchParams(location.search), watch = false, arena = false, fireplace = false, connect = true, kind = '' }) {
   // ../coi.js reloads the page once its service worker isolates it: wait for that, unless it gives up
   while (!crossOriginIsolated && globalThis.coi?.reloading) await new Promise((ok) => setTimeout(ok, 100));
-  if (!crossOriginIsolated) throw new Error('the page must be served cross-origin isolated (node tools/serve.mjs)');
+  const shared = crossOriginIsolated && q.get('inpage') !== '1';
   const bytes = await (await fetch(wasm)).arrayBuffer();
-  const module = await WebAssembly.compile(bytes);
+  const module = await WebAssembly.compile(shared ? bytes : unshared(bytes));
   // ?map=<url>: a map from outside the build (tools/map-compile.mjs packMap:
   // the map editor's play button, net/play.mjs --map), or ?map=<name>, one the
   // site publishes (client/kit.mjs mapUrl), laid in the shared memory before
@@ -57,10 +61,10 @@ export async function createHost({ wasm, q = new URLSearchParams(location.search
   // the page away
   const map = q.get('map') ? new Uint8Array(await (await fetch(mapUrl(q.get('map')))).arrayBuffer()) : null;
   const prefix = await wasmPrefix(bytes, map);
-  const memory = new WebAssembly.Memory({ initial: L.PAGES, maximum: L.PAGES, shared: true });
+  const memory = new WebAssembly.Memory({ initial: L.PAGES, maximum: L.PAGES, shared });
   const i32 = new Int32Array(memory.buffer);
   const h = {
-    q, watch, module, bytes, map, prefix, memory,
+    q, watch, module, bytes, map, prefix, memory, shared,
     u8: new Uint8Array(memory.buffer), i32, u32: new Uint32Array(memory.buffer), f32: new Float32Array(memory.buffer), f64: new Float64Array(memory.buffer),
     view: new View(memory.buffer), pview: new View(memory.buffer, L.PRED_D),
     set: (a, v) => Atomics.store(i32, a >> 2, v),
@@ -122,16 +126,17 @@ export async function createHost({ wasm, q = new URLSearchParams(location.search
     let relay = null;
     try { relay = replay ? null : await relayFor(q, { wasm, bytes, map }); } catch (e) { h.error = e.message; throw e; }
     const cores = navigator.hardwareConcurrency || 4;
-    const threads = Number(q.get('threads') || (cores >= 8 ? 2 : 1));
+    const threads = shared ? Number(q.get('threads') || (cores >= 8 ? 2 : 1)) : 1;
+    const worker = (file) => { const url = new URL(file, import.meta.url); return shared ? new Worker(url, { type: 'module' }) : inPageWorker(url); };
     const open = (relay) => {
       h.local = !replay && !relay;
       const ch = new MessageChannel();
-      h.net = new Worker(new URL(replay ? './replay.mjs' : relay ? './net.mjs' : './local.mjs', import.meta.url), { type: 'module' });
-      h.sim = new Worker(new URL('./sim.mjs', import.meta.url), { type: 'module' });
+      h.net = worker(replay ? './replay.mjs' : relay ? './net.mjs' : './local.mjs');
+      h.sim = worker('./sim.mjs');
       h.net.onmessage = (e) => {
         // a pool's room that turns this page away, or can't be reached (UDP blocked, say), before it is in: the local room instead
         const m = e.data;
-        if (m.error && relay?.pool && !h.welcome) { local(m.error.split('\n')[0]); return; }
+        if (m.error && relay?.pool && !h.welcome) { local(m.error.split('\n')[0], m.reject); return; }
         if (m.error) h.error = m.error.split('\n')[0];
         if (m.reject) h.refused = true;
         if (m.error || m.closed) { ended = true; rejoin(); }
@@ -154,14 +159,14 @@ export async function createHost({ wasm, q = new URLSearchParams(location.search
       if (replay) h.net.postMessage({ replay: new URL(replay, location.href).href, memory, prefix, simPort: ch.port1 }, [ch.port1]);
       else if (relay) {
         const certHash = relay.hash ? Uint8Array.from(atob(relay.hash), (c) => c.charCodeAt(0)) : null;
-        h.net.postMessage({ url: relay.url, ws: relay.ws, forceWs: wsForced(q), certHash, memory, prefix, simPort: ch.port1, impair: parseImpair(q.get('impair')), watch, arena, fireplace, looks: true, names: true, chat: true, signin: fireplace }, [ch.port1]);
+        h.net.postMessage({ url: relay.url, ws: relay.ws, forceWs: relay.forceWs || wsForced(q), certHash, memory, prefix, simPort: ch.port1, impair: parseImpair(q.get('impair')), watch, arena, fireplace, looks: true, names: true, chat: true, signin: fireplace }, [ch.port1]);
       } else h.net.postMessage({ local: localRoom(q, wasm, { arena, fireplace, kind }), memory, prefix, simPort: ch.port1, watch, arena, fireplace }, [ch.port1]);
       h.sim.postMessage({ module, memory, netPort: ch.port2, threads }, [ch.port2]);
     };
-    const local = (why) => {
+    const local = (why, reject) => {
       h.net.terminate();
       h.sim.terminate();
-      Object.assign(room, { id: '', invite: '', why: `the online room didn't let this page in (${why})` });
+      Object.assign(room, { id: '', invite: '', why: (!reject && relay.away) || `the online room didn't let this page in (${why})` });
       h.set(L.CL_STATE, 0);
       open(null);
     };

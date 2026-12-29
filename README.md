@@ -185,6 +185,9 @@ minute, and plays back in the page with `?replay=../replays/<file>`.
   a copy's GitHub Pages site, **play online with friends** on a map gets a
   room from the kit's room pool for that wasm and map together
   ([docs/hosting.md](docs/hosting.md)).
+- **In Discord.** `node net/discord.mjs` serves Fireplace as a Discord
+  activity, a room to each voice call, behind one URL mapping
+  ([docs/discord.md](docs/discord.md)).
 - **Minigames in Rust.** A Party minigame's rules may be a Rust crate in
   place of hand-written WAT; Sumo Ring is the first
   ([docs/rust.md](docs/rust.md)).

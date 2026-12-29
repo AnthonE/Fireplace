@@ -17,6 +17,7 @@
 //   ?look=<word> wears that look (client/looks.mjs packLook) for this visit, earned or not, and keeps nothing
 //   ?watch=1 spectates; ?url=, ?hash=, ?impair=, ?sens=, ?res=, ?music=0 as the games'
 //   ?room=<id> joins the kit pool's room <id> (client/kit.mjs): where play online with friends goes, the link copy invite link copies
+//   ?instance_id=, ?frame_id= Discord's, for a Discord activity (client/discord.mjs): that instance's own room
 //   ?replay=<url> plays a replay file (net/replay.mjs) as a spectator
 //   ?film=<seconds> with ?replay=: no clock of its own; tools/film.mjs steps it a frame at a time (window.__film)
 import * as L from '../src/layout.mjs';
@@ -40,8 +41,10 @@ import { kit, room as pool, canGoOnline, goOnline } from './kit.mjs';
 import { touchWanted } from './touch.mjs';
 import { BADGE_PILL } from '../net/wire.mjs';
 import { createWardrobe } from './wardrobe.mjs';
+import { inDiscord, openDiscord, cantPlay } from './discord.mjs';
 
 const q = new URLSearchParams(location.search);
+const DISCORD = inDiscord(q) ? openDiscord(q) : null; // a Discord activity: the room is its instance's, and what is outside Discord is out of reach
 const TOUCH = touchWanted(q); // a phone: no pointer lock, buttons for the couch's keys (client/touch.mjs)
 const stage = document.getElementById('stage');
 const note = document.getElementById('note');
@@ -541,7 +544,7 @@ async function main() {
       return { slot, clState: get(L.CL_STATE), error: host.error, theme: room.theme.id, game: g, gameName: gameName(g, view.dv.getUint32(L.HDR_SEED, true)), mg: g === L.G_PARTY ? L.MINIGAMES[view.dv.getUint32(L.PG_GAME, true)]?.name ?? null : null, state: view.hole().state, scene, zoom, games: gamesSeen, mounts,
         mallows: slot >= 0 ? view.dv.getUint16(L.FP_MALLOWS + 2 * slot, true) : 0, card, me: frontend?.state?.().me ?? null,
         look, achievements: Object.keys(tally.got), opened, purse: { balance: balance(tally, purse), owned: Object.keys(purse.owned) },
-        pool: { ...pool, local: !!host.local }, transport: host.transport, net: netStats(host),
+        pool: { ...pool, local: !!host.local }, transport: host.transport, shared: host.shared, net: netStats(host),
         // the room's looks as the relay last sent them (this slot's own included, once it has gone round)
         relayLooks: [...Array(L.NPLAYER).keys()].filter((p) => host.u32[(L.CL_LOOKS >> 2) + p]).map((p) => [p, host.u32[(L.CL_LOOKS >> 2) + p]]) };
     },
@@ -558,7 +561,7 @@ async function main() {
     },
   };
   note.remove();
-  if (!BOT && !WATCH) signinButton(host);
+  if (!BOT && !WATCH && !DISCORD) signinButton(host); // (the wallet's SDK is outside Discord's reach)
   if (FILM) {
     // tools/film.mjs: the replay paused, moved a tick at a time, a frame drawn at the film's time
     const pause = (async () => {
@@ -607,7 +610,8 @@ async function main() {
 }
 
 main().catch((e) => {
-  note.textContent = String(e?.message || e);
+  const why = String(e?.message || e);
+  if (DISCORD) cantPlay(q, DISCORD, note, why); else note.textContent = why;
   window.__qa = { error: String(e?.stack || e) };
 });
 

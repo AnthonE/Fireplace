@@ -14,6 +14,8 @@
 // A page on a map from outside the build (?map=, the arena's and flight's)
 // goes online on it when the site publishes it (build/maps/<name>.qgmap,
 // tools/site.mjs): the pool fetches the same bytes and starts the room on them.
+import { inDiscord, activityRoom } from './discord.mjs';
+
 export const kit = await fetch(new URL('./kit.json', import.meta.url), { cache: 'no-cache' })
   .then((r) => (r.ok ? r.json() : {}))
   .catch(() => ({}));
@@ -51,6 +53,7 @@ const certs = () => (certsText ??= text(new URL('../certs/hash.txt', import.meta
 function poolBase(q) {
   const pool = q.has('pool') ? q.get('pool') : kit.relay?.pool ?? POOL;
   if (!pool || pool === '0') return null;
+  if (inDiscord(q)) return null; // the activity's room is its own, and no pool is in reach
   let base;
   try { base = new URL(pool.endsWith('/') ? pool : `${pool}/`, location.href); } catch { return null; }
   if (base.origin === location.origin || (base.href === POOL && location.protocol !== 'https:')) return null;
@@ -78,7 +81,8 @@ export function wsDoor(url, q, { secure = location.protocol === 'https:', ws = k
 }
 export const wsForced = (q) => /^(1|wss?:\/\/)/.test(q.get('ws') || '');
 
-// Where this page's room is, in order: ?local=1 none; ?url= (with ?hash=, or
+// Where this page's room is, in order: ?local=1 none; in Discord, the activity
+// instance's own (client/discord.mjs); ?url= (with ?hash=, or
 // the kit's hash); the kit's relay; with certs/hash.txt beside the page, the
 // first room with a seat in the room pool's list beside it (rooms/servers.json,
 // net/rooms.mjs: game.elopros.com's rooms), else the page's own host on 4433
@@ -91,10 +95,11 @@ export const wsForced = (q) => /^(1|wss?:\/\/)/.test(q.get('ws') || '');
 // answer names that door too (ws: wsDoor's).
 export async function relayFor(q, opts = {}) {
   const r = await relayOf(q, opts);
-  return r && { ...r, ws: wsDoor(r.url, q) };
+  return r && { ...r, ws: r.ws || wsDoor(r.url, q) };
 }
 async function relayOf(q, opts) {
   if (q.get('local') === '1') return null;
+  if (inDiscord(q)) return activityRoom(q);
   const r = kit.relay || {};
   const kitHash = async () => (isHash(r.hash) ? r.hash : r.hash_url ? text(r.hash_url) : '');
   let url = q.get('url') || r.url || '';

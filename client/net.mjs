@@ -22,6 +22,9 @@ import { writeName } from './looks.mjs';
 import { cleanLine } from '../net/chat.mjs';
 import { openWebTransport, openWebSocket } from './transport.mjs';
 import { Lead } from './lead.mjs';
+import { scopeOf } from './inpage.mjs';
+
+const self = scopeOf(import.meta.url); // the worker's, or the page's where there is no worker
 
 const epoch = () => performance.timeOrigin + performance.now();
 
@@ -50,6 +53,7 @@ async function connect(args) {
     } catch (err) {
       // a relay that's down, or not holding the room yet, mid-failover: the next
       if (!back || epoch() - lostAt > FAILOVER_MS) {
+        if (self.closed) return;
         Atomics.store(new Int32Array(args.memory.buffer), L.CL_STATE >> 2, 3);
         self.postMessage({ error: String(err?.stack || err), reject: !!err?.reject });
         return;
@@ -59,6 +63,7 @@ async function connect(args) {
     k = (k + 1) % urls.length;
     await new Promise((ok) => setTimeout(ok, 250));
   }
+  if (self.closed) return; // the page has moved on to another session on this memory
   Atomics.store(new Int32Array(args.memory.buffer), L.CL_STATE >> 2, 3);
   self.postMessage({ closed: true });
 }

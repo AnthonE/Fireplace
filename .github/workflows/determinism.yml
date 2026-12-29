@@ -452,7 +452,7 @@ jobs:
 
   online:
     # the online gates: a relay, a referee, hundreds of bots through its native door, every hash checked.
-    # Here the room itself (256 players, the relay tree, failover, the room pool) and Dogfight
+    # Here the room itself (256 players, the relay tree, failover, the room pool, the Discord activity) and Dogfight
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-24.04
     container: mcr.microsoft.com/playwright:v1.56.1-noble
@@ -480,6 +480,8 @@ jobs:
         run: node net/run-n4.mjs --chrome 0 --seconds 40 --kill 15 --golfers 32 --watchers 32
       - name: Hosting (someone else's wasm refused or stopped, the room pool opening, capping, listing and closing rooms)
         run: node net/run-rooms.mjs
+      - name: Fireplace as a Discord activity (a stand-in for Discord's frame, proxy and policy; a page with workers, one on a single thread and one in a browser tab meet in an instance's room, every hash equal)
+        run: node net/run-discord.mjs
       - name: Flight online, full (a relay on flight's sim, 256 AI pilots through its native door, every hash checked), and its team, juggernaut and race modes
         run: |
           node net/run-flight.mjs --chrome 0 --bots 256 --seconds 40
