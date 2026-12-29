@@ -1,0 +1,55 @@
+{
+  "theme": 1,
+  "name": "Night Ferry",
+  "by": "vintek0",
+  "about": "Last crossing of the night. A copper stove, striped teal walls and a signal-red sofa face a clear sky. Two glass floats catch the firelight.",
+  "window": "clear",
+  "mantel": "baubles",
+  "colors": {
+    "brick": "#944731",
+    "mortar": "#dbac87",
+    "mantel": "#553429",
+    "hearth": "#78878b",
+    "wood": "#854d33",
+    "couch": "#ac392c",
+    "trim": "#efd6a1",
+    "ceiling": "#bcb09a",
+    "floor": "#976344",
+    "wallpaper": [
+      "#25626a",
+      "#2c7076"
+    ],
+    "baseboard": "#183e49",
+    "cornice": "#e6be82",
+    "rug": [
+      "#153b52",
+      "#e79e50",
+      "#5cb6ab"
+    ],
+    "rugEdge": "#f7ddad",
+    "lamp": "#f8d080",
+    "lampGlow": "#ffe2ac",
+    "fire": "#ffb969",
+    "paintSky": [
+      "#ffaf63",
+      "#555590"
+    ],
+    "paintGround": "#226171",
+    "paintHouse": "#ffe1a0",
+    "paintFrame": "#c38a42",
+    "night": [
+      "#235e80",
+      "#101633"
+    ],
+    "moon": "#fff4cd",
+    "flakes": "#b3e2ed",
+    "sill": "#9caeb8",
+    "outdoor": "#426997",
+    "ambient": "#514a51",
+    "props": [
+      "#38ceb9",
+      "#ffab36"
+    ],
+    "propCap": "#ffd28b"
+  }
+}
