@@ -47,6 +47,7 @@ export const BALLS = [
   { key: 'checker', name: 'CHECKERS', pattern: PATTERN.CHECKER, a: [0.95, 0.95, 0.92], b: [0.08, 0.08, 0.1], price: 20 },
   { key: 'mint', name: 'PEPPERMINT', pattern: PATTERN.SWIRL, a: [0.97, 0.96, 0.94], b: [0.88, 0.1, 0.16], price: 35 },
   { key: 'disco', name: 'DISCO BALL', pattern: PATTERN.DISCO, a: [0.8, 0.84, 0.95], b: [0.55, 0.4, 0.95], price: 100 },
+  { key: 'harbor', name: 'HARBOR', pattern: PATTERN.CHECKER, a: [0.03, 0.22, 0.29], b: [1, 0.73, 0.21] },
 ];
 
 // color: the hat's (null: the ball's colour, as the cap has always been)
