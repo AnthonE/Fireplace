@@ -529,8 +529,8 @@
     ]
   },
   "web": {
-    "url": "https://github.com/AnthonE/Fireplace/releases/download/web-691c21a8f2a8/site.zip",
-    "sha256": "1dd49995da0dddc9cd7b1cb21146b6e540850d3521d86119e5bb63821952dbca",
+    "url": "https://github.com/AnthonE/Fireplace/releases/download/web-6bac0fe56f9a/site.zip",
+    "sha256": "f83150ff1a65cf599b57b31e7dd5001603eb4100cc8294168534fef9582297f4",
     "entry": "index.html",
     "frame": false
   },
