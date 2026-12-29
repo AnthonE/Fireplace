@@ -7,10 +7,12 @@
 # https://elopros.com/games/<game>/play/. Until it is listed the block waits.
 #
 # A build whose zip matches the block already committed changes nothing, and
-# `"web": {"off": true}` in elo.json stops this job. The newest three web
-# releases are kept; older ones are deleted with their tags. Fireplace's own
-# row is the house's, marked to read this repo's commits the same way
-# (`repo_commits`), so it is hosted at https://fireplace.scryward.online/.
+# `"web": {"off": true}` in elo.json stops this job. The last step waits for
+# the store's answer (tools/live.mjs) and fails with its reason when it won't
+# take the build: the game's page stays on the last one it took. The newest
+# three web releases are kept; older ones are deleted with their tags.
+# Fireplace's own row is the house's, marked to read this repo's commits the
+# same way (`repo_commits`), so it is hosted at https://fireplace.scryward.online/.
 name: web
 on:
   push:
@@ -93,3 +95,6 @@ jobs:
           curl -sS -X POST https://elopros.com/api/store/repo/pull \
             -H 'content-type: application/json' -d "{\"game\": \"$(jq -r .game elo.json)\"}"
           echo
+      - name: Is this build the one players get?
+        if: steps.off.outputs.off != 'true'
+        run: node tools/live.mjs
