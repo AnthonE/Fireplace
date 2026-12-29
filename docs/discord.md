@@ -122,9 +122,9 @@ a third in a browser tab met in one room, and every interval hash they shared
 was equal; the tab was opened by the page of someone with no WebGPU; a second
 instance got its own room, a third past `max_rooms` its local one; a room
 everyone left stopped, and the instance got another when somebody came back;
-the policy refused nothing. The one-thread page sent no late word in its last
-8 s of play. It had 420 late in all, from the start, while SwiftShader built
-the game's shaders on the thread its words go out on.
+the policy refused nothing. The one-thread page had 9 late words in all, none
+of them in its last 10 s of play (420 before the pipelines were compiled off
+the page's thread, `client/pipelines.mjs`).
 
 ## Not measured yet
 
