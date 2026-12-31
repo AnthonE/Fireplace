@@ -53,6 +53,14 @@
       "path": "client/themes/grandma.json"
     },
     {
+      "id": "night-ferry",
+      "kind": "theme",
+      "name": "Night Ferry",
+      "by": "vintek0",
+      "about": "Last crossing of the night. A copper stove, striped teal walls and a signal-red sofa face a clear sky. Two glass floats catch the firelight.",
+      "path": "client/themes/night-ferry.json"
+    },
+    {
       "id": "summer-rain",
       "kind": "theme",
       "name": "Summer Rain",
